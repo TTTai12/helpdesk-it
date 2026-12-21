@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk IT Bệnh viện — Pure HTML & CSS (v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface2: #F8FAFB;
+  --ink: #14202E;
+  --ink2: #2B3746;
+  --muted: #5B6472;
+  --line: #D9DFE7;
+  --line2: #E6EAF0;
+  --accent: #0E7C6B;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EAF6F3;
+  --accent-line: #BFE0D8;
+  --accent-deep: #0A4A3E;
+  --urg-bg: #F6C9C0;
+  --urg-fg: #6E1308;
+  --high-bg: #FBE4DE;
+  --high-fg: #8A1F11;
+  --mid-bg: #FFEFC9;
+  --mid-fg: #6B4200;
+  --low-bg: #E4ECF6;
+  --low-fg: #23415F;
+  --new-bg: #DCEBFF;
+  --new-fg: #0B3F7F;
+  --prog-bg: #D8F1EB;
+  --prog-fg: #0A4A3E;
+  --wait-bg: #E9ECF1;
+  --wait-fg: #3A4452;
+  --done-bg: #E3F2D9;
+  --done-fg: #27501A;
+  --note-bg: #FFF4D6;
+  --note-fg: #5C3B00;
+  --good: #2E9B52;
+  --warn: #D9962B;
+  --bad: #CC3B2A;
+  --purple-bg: #ECE6FA;
+  --purple-fg: #4C2A85;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+
+/* Dark Mode thuần CSS qua checkbox */
+#theme-toggle:checked ~ .app {
+  --bg: #0F1620;
+  --surface: #17212D;
+  --surface2: #1B2735;
+  --ink: #E6ECF3;
+  --ink2: #C5CFDB;
+  --muted: #93A0B2;
+  --line: #2B3A4B;
+  --line2: #223041;
+  --accent: #2BB39C;
+  --accent-ink: #06231E;
+  --accent-soft: #12302C;
+  --accent-line: #1F5A51;
+  --accent-deep: #8FE0D0;
+  --urg-bg: #5A1A12;
+  --urg-fg: #FFC9BF;
+  --high-bg: #4A1E18;
+  --high-fg: #FFB5A7;
+  --mid-bg: #4A3A10;
+  --mid-fg: #FFDC8A;
+  --low-bg: #1F3347;
+  --low-fg: #AFCDE8;
+  --new-bg: #18385F;
+  --new-fg: #A9CEFF;
+  --prog-bg: #14403A;
+  --prog-fg: #9BE3D3;
+  --wait-bg: #2A3340;
+  --wait-fg: #C2CBD7;
+  --done-bg: #203A17;
+  --done-fg: #B5E49F;
+  --note-bg: #3F3411;
+  --note-fg: #FFE2A0;
+  --good: #4CC474;
+  --warn: #E8A93D;
+  --bad: #EF6B58;
+  --purple-bg: #2E224A;
+  --purple-fg: #D3C0FA;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+h1, h2, h3, p { margin: 0; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, label.nav-item, label.tb-btn, label.tab-btn, label.trow, label.btn { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sr-state { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+
+/* Layout */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: var(--ink); }
+.side {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.brand svg { flex: none; stroke: var(--ink); }
+.brand b { display: block; font-size: 15px; line-height: 1.2; }
+.brand small { color: var(--muted); font-size: 12px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink2);
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: background .15s ease;
+}
+.nav-item:hover { background: var(--surface2); }
+.badge { min-width: 22px; padding: 1px 7px; border-radius: 999px; text-align: center; font-size: 11.5px; font-weight: 700; background: var(--line2); color: var(--ink); }
+.badge.red { background: var(--bad); color: #fff; }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.demo-note { padding: 10px 12px; border-radius: 10px; background: var(--note-bg); color: var(--note-fg); font-size: 11.5px; line-height: 1.45; }
+
+/* Điều hướng 8 trang bằng CSS :checked */
+.page-panel { display: none; flex-direction: column; gap: 20px; }
+#nav-overview:checked ~ .app #panel-overview,
+#nav-tickets:checked ~ .app #panel-tickets,
+#nav-assets:checked ~ .app #panel-assets,
+#nav-monitor:checked ~ .app #panel-monitor,
+#nav-kb:checked ~ .app #panel-kb,
+#nav-reports:checked ~ .app #panel-reports,
+#nav-assistant:checked ~ .app #panel-assistant,
+#nav-admin:checked ~ .app #panel-admin { display: flex; }
+
+#nav-overview:checked ~ .app label[for="nav-overview"],
+#nav-tickets:checked ~ .app label[for="nav-tickets"],
+#nav-assets:checked ~ .app label[for="nav-assets"],
+#nav-monitor:checked ~ .app label[for="nav-monitor"],
+#nav-kb:checked ~ .app label[for="nav-kb"],
+#nav-reports:checked ~ .app label[for="nav-reports"],
+#nav-assistant:checked ~ .app label[for="nav-assistant"],
+#nav-admin:checked ~ .app label[for="nav-admin"] { background: var(--accent); color: var(--accent-ink); }
+
+#nav-overview:checked ~ .app label[for="nav-overview"] .badge,
+#nav-tickets:checked ~ .app label[for="nav-tickets"] .badge,
+#nav-assets:checked ~ .app label[for="nav-assets"] .badge,
+#nav-monitor:checked ~ .app label[for="nav-monitor"] .badge,
+#nav-kb:checked ~ .app label[for="nav-kb"] .badge,
+#nav-reports:checked ~ .app label[for="nav-reports"] .badge,
+#nav-assistant:checked ~ .app label[for="nav-assistant"] .badge,
+#nav-admin:checked ~ .app label[for="nav-admin"] .badge { background: #fff; color: #14202E; }
+
+#theme-toggle:checked ~ .app .lbl-dark { display: none; }
+#theme-toggle:not(:checked) ~ .app .lbl-light { display: none; }
+
+/* Sub-tabs thuần CSS (Tài sản, Giám sát, Quản trị) */
+.sub-panel { display: none; }
+#as-dev:checked ~ .as-wrap #as-panel-dev,
+#as-sup:checked ~ .as-wrap #as-panel-sup,
+#as-lic:checked ~ .as-wrap #as-panel-lic { display: block; }
+#as-dev:checked ~ .as-wrap label[for="as-dev"],
+#as-sup:checked ~ .as-wrap label[for="as-sup"],
+#as-lic:checked ~ .as-wrap label[for="as-lic"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-deep); }
+
+#mon-live:checked ~ .mon-wrap #mon-panel-live,
+#mon-shift:checked ~ .mon-wrap #mon-panel-shift,
+#mon-ipam:checked ~ .mon-wrap #mon-panel-ipam { display: flex; flex-direction: column; gap: 16px; }
+#mon-live:checked ~ .mon-wrap label[for="mon-live"],
+#mon-shift:checked ~ .mon-wrap label[for="mon-shift"],
+#mon-ipam:checked ~ .mon-wrap label[for="mon-ipam"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-deep); }
+
+/* Chọn ticket chi tiết bằng CSS :checked */
+.tk-detail-card { display: none; }
+#tk-1046:checked ~ .tk #det-1046,
+#tk-1045:checked ~ .tk #det-1045,
+#tk-1044:checked ~ .tk #det-1044,
+#tk-1043:checked ~ .tk #det-1043 { display: flex; }
+#tk-1046:checked ~ .tk label[for="tk-1046"],
+#tk-1045:checked ~ .tk label[for="tk-1045"],
+#tk-1044:checked ~ .tk label[for="tk-1044"],
+#tk-1043:checked ~ .tk label[for="tk-1043"] { background: var(--accent-soft); border-color: var(--accent); }
+
+/* Modal Tạo Ticket thuần CSS */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 22, 32, 0.55);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#modal-new-tk:checked ~ .modal-backdrop { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* Topbar & Workspace */
+.right { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-wrap: wrap;
+}
+.tb-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.tb-left b { color: var(--ink); }
+.tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.tb-btn:hover { background: var(--surface2); }
+.tb-dot { background: var(--bad); color: #fff; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 999px; line-height: 18px; min-width: 18px; text-align: center; }
+.tb-sel { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 13px; font-weight: 600; }
+.main { padding: 22px 26px 48px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ph { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.ph h1 { font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+.ph p { color: var(--muted); margin-top: 2px; max-width: 74ch; font-size: 13.5px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; padding: 12px; gap: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .nav { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+  .nav-item { flex: none; }
+  .side-foot { display: none; }
+  .topbar { padding: 10px 14px; }
+  .main { padding: 16px 14px 40px; }
+}
+
+/* Sub-tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.tab-btn:hover { background: var(--surface); color: var(--ink); }
+
+/* Buttons & Cards */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 600; color: var(--ink); font-size: 13.5px; text-decoration: none; }
+.btn:hover { background: var(--surface2); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.pri:hover { filter: brightness(0.94); background: var(--accent); }
+.btn.sm { min-height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.card h2 { font-size: 15.5px; font-weight: 700; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.pill.urg { background: var(--urg-bg); color: var(--urg-fg); }
+.pill.high, .pill.bad { background: var(--high-bg); color: var(--high-fg); }
+.pill.mid { background: var(--mid-bg); color: var(--mid-fg); }
+.pill.low { background: var(--low-bg); color: var(--low-fg); }
+.pill.new { background: var(--new-bg); color: var(--new-fg); }
+.pill.prog { background: var(--prog-bg); color: var(--prog-fg); }
+.pill.wait { background: var(--wait-bg); color: var(--wait-fg); }
+.pill.done, .pill.ok { background: var(--done-bg); color: var(--done-fg); }
+.pill.pur { background: var(--purple-bg); color: var(--purple-fg); }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+
+/* Forms & Tables */
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.inp, .sel, .txt { min-height: 38px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); width: 100%; font-size: 13.5px; }
+.txt { resize: vertical; line-height: 1.5; min-height: 82px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 600px; }
+th { padding: 11px 14px; text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surface2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line2); vertical-align: middle; font-size: 13.5px; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--surface2); }
+
+/* KPIs & Charts */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; gap: 2px; border-left: 4px solid var(--line); }
+.kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi b { font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi small { font-size: 12px; color: var(--muted); }
+.kpi.bad { border-left-color: var(--bad); }
+.kpi.warn { border-left-color: var(--warn); }
+.kpi.good { border-left-color: var(--good); }
+.kpi.acc { border-left-color: var(--accent); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.hb { display: flex; flex-direction: column; gap: 4px; }
+.hb > div:first-child { display: flex; justify-content: space-between; font-size: 13px; }
+.track { height: 8px; border-radius: 99px; background: var(--line2); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.track i.mid { background: var(--warn); }
+.track i.bad { background: var(--bad); }
+.track i.ok { background: var(--good); }
+.days { display: flex; gap: 8px; align-items: flex-end; height: 160px; padding-top: 8px; border-bottom: 1px solid var(--line); }
+.dcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; min-width: 0; }
+.dpair { display: flex; gap: 3px; align-items: flex-end; height: 112px; }
+.dpair i { display: block; width: 12px; border-radius: 4px 4px 0 0; background: var(--accent); min-height: 2px; }
+.dpair i.b { background: var(--warn); }
+.dlab { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.2; white-space: nowrap; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--accent); }
+.legend i.b { background: var(--warn); }
+
+/* Tickets */
+.tk { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.tk-list { flex: 1 1 320px; max-width: 450px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tk-detail { flex: 1.6 1 420px; min-width: 0; }
+.trow { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; border-left-width: 4px; }
+.trow:hover { background: var(--surface2); }
+.trow.p-high { border-left-color: #E08A72; }
+.trow.p-mid { border-left-color: var(--warn); }
+.trow.p-low { border-left-color: var(--line); }
+.trow .t1 { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+.trow .t2 { font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.trow .t3 { display: flex; flex-wrap: wrap; gap: 5px 7px; align-items: center; font-size: 11.5px; color: var(--muted); }
+.det { display: flex; flex-direction: column; gap: 16px; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px 14px; background: var(--surface2); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line2); }
+.meta div { display: flex; flex-direction: column; gap: 2px; }
+.meta span { font-size: 11.5px; color: var(--muted); }
+.meta b { font-weight: 600; font-size: 13px; }
+.ai { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ai .tag { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 11.5px; font-weight: 700; }
+.ai ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ai li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.ai li i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 1px solid var(--accent-line); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-style: normal; color: var(--accent-deep); }
+.msg-box { display: flex; flex-direction: column; gap: 8px; }
+.cm { padding: 9px 12px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line2); font-size: 13px; }
+.cm.int { background: var(--note-bg); color: var(--note-fg); border-color: transparent; }
+.cm .ch { font-size: 11.5px; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
+
+/* Servers, KB, Reports, Chat */
+.srv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; }
+.srv { display: flex; flex-direction: column; gap: 10px; border-top: 4px solid var(--good); }
+.srv.warn { border-top-color: var(--warn); }
+.srv.bad { border-top-color: var(--bad); }
+.srv header { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.srv header b { display: block; font-family: var(--mono); font-size: 13.5px; }
+.meter { display: grid; grid-template-columns: 48px 1fr 40px; gap: 8px; align-items: center; font-size: 12px; }
+.meter b { text-align: right; font-variant-numeric: tabular-nums; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); }
+.chk { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); font-size: 13.5px; }
+.chk input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); }
+.chk input:checked + span { text-decoration: line-through; color: var(--muted); }
+.kb { display: flex; flex-direction: column; gap: 8px; }
+.kb details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.kb summary { list-style: none; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 15px; cursor: pointer; font-weight: 600; flex-wrap: wrap; }
+.kb details[open] summary { border-bottom: 1px solid var(--line2); }
+.kb .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.kb ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.paper { min-height: 300px; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; }
+.chat { display: flex; flex-direction: column; gap: 12px; }
+.msg { display: flex; flex-direction: column; gap: 4px; max-width: min(680px, 100%); }
+.msg.u { align-self: flex-end; align-items: flex-end; }
+.msg .who { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.bub { padding: 11px 13px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 13.5px; }
+.msg.u .bub { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.trace { font-family: var(--mono); font-size: 11.5px; background: var(--surface2); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 11px; color: var(--muted); }
+.hint { font-size: 12.5px; color: var(--accent-deep); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 10px; padding: 9px 12px; }
+.perm th.c, .perm td.c { text-align: center; width: 140px; }
+.yes { color: var(--done-fg); font-weight: 700; }
+.no { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<input type="radio" name="nav" id="nav-overview" class="sr-state" checked>
+<input type="radio" name="nav" id="nav-tickets" class="sr-state">
+<input type="radio" name="nav" id="nav-assets" class="sr-state">
+<input type="radio" name="nav" id="nav-monitor" class="sr-state">
+<input type="radio" name="nav" id="nav-kb" class="sr-state">
+<input type="radio" name="nav" id="nav-reports" class="sr-state">
+<input type="radio" name="nav" id="nav-assistant" class="sr-state">
+<input type="radio" name="nav" id="nav-admin" class="sr-state">
+<input type="checkbox" id="theme-toggle" class="sr-state">
+<input type="checkbox" id="modal-new-tk" class="sr-state">
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="26" height="17" rx="3"></rect>
+        <path d="M11 27h10M16 22v5"></path>
+        <path d="M7 14h4l2-4 3 7 2-3h5"></path>
+      </svg>
+      <div><b>Helpdesk IT</b><small>BV Đa khoa Minh Tâm</small></div>
+    </div>
+
+    <nav class="nav">
+      <label for="nav-overview" class="nav-item"><span>Tổng quan</span></label>
+      <label for="nav-tickets" class="nav-item"><span>Ticket</span><span class="badge">7</span></label>
+      <label for="nav-assets" class="nav-item"><span>Tài sản & Kho</span></label>
+      <label for="nav-monitor" class="nav-item"><span>Máy chủ & Mạng</span><span class="badge red">3</span></label>
+      <label for="nav-kb" class="nav-item"><span>Hướng dẫn xử lý</span></label>
+      <label for="nav-reports" class="nav-item"><span>Báo cáo & Tài liệu</span></label>
+      <label for="nav-assistant" class="nav-item"><span>Trợ lý hỏi đáp</span></label>
+      <label for="nav-admin" class="nav-item"><span>Quản trị & Vai trò</span><span class="badge red">1</span></label>
+    </nav>
+
+    <div class="side-foot">
+      <div class="demo-note">
+        Bản <b>HTML & CSS thuần (v3)</b>: chuyển 8 màn hình, sub-tab, chọn chi tiết Ticket, mở Modal Tạo Ticket, mở KB và đổi Dark Mode đều chạy 100% bằng CSS thuần, không dùng JavaScript.
+      </div>
+    </div>
+  </aside>
+
+  <!-- WORKSPACE -->
+  <div class="right">
+    <header class="topbar">
+      <div class="tb-left"><b>BV Đa khoa Minh Tâm</b><span>·</span><span>Helpdesk IT (Pure HTML/CSS v3)</span></div>
+      <div class="tb-right">
+        <select class="tb-sel">
+          <option>Kỹ thuật viên IT</option>
+          <option>Trưởng bộ phận CNTT</option>
+          <option>Nhân viên khoa/phòng</option>
+        </select>
+        <span class="tb-btn">🔔 <span class="tb-dot">2</span></span>
+        <label for="theme-toggle" class="tb-btn">
+          <span class="lbl-dark">🌙 Tối</span>
+          <span class="lbl-light">☀️ Sáng</span>
+        </label>
+        <span class="tb-btn">🔑 Quốc Bảo</span>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- 1. TỔNG QUAN -->
+      <section id="panel-overview" class="page-panel">
+        <div class="ph">
+          <div><h1>Tổng quan</h1><p>Tình hình hỗ trợ ngày 18/12/2026 · Bệnh viện Đa khoa Minh Tâm</p></div>
+          <div class="row-actions">
+            <label for="modal-new-tk" class="btn">+ Tạo ticket</label>
+            <label for="nav-tickets" class="btn pri">Xem Ticket</label>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi acc"><span>Ticket đang mở</span><b>7</b><small>1 chờ duyệt</small></div>
+          <div class="kpi bad"><span>Ưu tiên cao / khẩn</span><b>5</b><small>đang mở</small></div>
+          <div class="kpi good"><span>Quá hạn SLA</span><b>0</b><small>đã trừ chờ phản hồi</small></div>
+          <div class="kpi good"><span>Đúng hạn SLA (30d)</span><b>100%</b><small>8/8 hoàn thành</small></div>
+          <div class="kpi acc"><span>MTTR (TB xử lý)</span><b style="font-size:21px">2 giờ 15 phút</b><small>30 ngày gần nhất</small></div>
+          <div class="kpi warn"><span>Checklist trực</span><b>2/5</b><small><label for="nav-monitor" style="color:var(--accent-deep);text-decoration:underline;cursor:pointer">Mở checklist</label></small></div>
+        </div>
+
+        <div class="two">
+          <section class="card">
+            <div class="card-h"><h2>Ticket 7 ngày qua</h2></div>
+            <div class="days">
+              <div class="dcol"><div class="dpair"><i style="height:45px"></i><i class="b" style="height:45px"></i></div><div class="dlab">12/12<br><b>2/2</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:22px"></i><i class="b" style="height:22px"></i></div><div class="dlab">13/12<br><b>1/1</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:68px"></i><i class="b" style="height:45px"></i></div><div class="dlab">14/12<br><b>3/2</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:22px"></i><i class="b" style="height:22px"></i></div><div class="dlab">15/12<br><b>1/1</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:45px"></i><i class="b" style="height:45px"></i></div><div class="dlab">16/12<br><b>2/2</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:90px"></i><i class="b" style="height:45px"></i></div><div class="dlab">17/12<br><b>4/2</b></div></div>
+              <div class="dcol"><div class="dpair"><i style="height:108px"></i><i class="b" style="height:22px"></i></div><div class="dlab">18/12<br><b>5/1</b></div></div>
+            </div>
+            <div class="legend"><span><i></i>Tạo mới</span><span><i class="b"></i>Hoàn thành</span></div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>Theo nhóm sự cố (30 ngày)</h2></div>
+            <div class="bars">
+              <div class="hb"><div><span>Máy tính</span><b>4</b></div><div class="track"><i style="width:100%"></i></div></div>
+              <div class="hb"><div><span>Máy in</span><b>3</b></div><div class="track"><i style="width:75%"></i></div></div>
+              <div class="hb"><div><span>Mạng</span><b>3</b></div><div class="track"><i style="width:75%"></i></div></div>
+              <div class="hb"><div><span>Phần mềm</span><b>2</b></div><div class="track"><i style="width:50%"></i></div></div>
+              <div class="hb"><div><span>Tài khoản</span><b>2</b></div><div class="track"><i style="width:50%"></i></div></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="two">
+          <section class="card">
+            <div class="card-h"><h2>Hiệu suất SLA theo kỹ thuật viên</h2></div>
+            <div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Kỹ thuật viên</th><th style="text-align:right">Đang mở</th><th style="text-align:right">Xong (30d)</th><th style="text-align:right">Đúng hạn</th></tr></thead><tbody><tr><td><b>Quốc Bảo</b></td><td style="text-align:right">3</td><td style="text-align:right">2</td><td style="text-align:right">100%</td></tr><tr><td><b>Minh Khoa</b></td><td style="text-align:right">2</td><td style="text-align:right">3</td><td style="text-align:right">100%</td></tr><tr><td><b>Thanh Tùng</b></td><td style="text-align:right">0</td><td style="text-align:right">3</td><td style="text-align:right">100%</td></tr></tbody></table></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><h2>Top khoa/phòng báo sự cố</h2></div>
+            <div class="tbl-wrap"><table style="min-width:0"><thead><tr><th>Khoa / phòng</th><th style="text-align:right">Số ticket</th></tr></thead><tbody><tr><td>Khu tiếp nhận</td><td style="text-align:right"><b>3</b></td></tr><tr><td>Phòng Hành chính</td><td style="text-align:right"><b>3</b></td></tr><tr><td>Phòng Kế toán</td><td style="text-align:right"><b>2</b></td></tr><tr><td>Khoa Xét nghiệm</td><td style="text-align:right"><b>1</b></td></tr></tbody></table></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. TICKET (CHỌN XEM CHI TIẾT BẰNG CSS THUẦN) -->
+      <section id="panel-tickets" class="page-panel">
+        <div class="ph">
+          <div><h1>Ticket hỗ trợ</h1><p>Bấm vào từng ticket bên trái để đổi phần chi tiết bên phải (thuần CSS <code>:checked</code>).</p></div>
+          <div class="row-actions">
+            <button type="button" class="btn">Xuất CSV</button>
+            <label for="modal-new-tk" class="btn pri">Tạo ticket</label>
+          </div>
+        </div>
+
+        <input type="radio" name="tk-sel" id="tk-1046" class="sr-state" checked>
+        <input type="radio" name="tk-sel" id="tk-1045" class="sr-state">
+        <input type="radio" name="tk-sel" id="tk-1044" class="sr-state">
+        <input type="radio" name="tk-sel" id="tk-1043" class="sr-state">
+
+        <div class="tk">
+          <section class="tk-list">
+            <label for="tk-1046" class="trow p-high">
+              <span class="t1"><b>T-1046</b><span>55 phút trước</span></span>
+              <span class="t2">Wi-Fi khu tiếp nhận mất tín hiệu toàn bộ</span>
+              <span class="t3"><span class="pill high">Cao</span><span class="pill prog">Đang xử lý</span><span>Khu tiếp nhận</span></span>
+            </label>
+            <label for="tk-1045" class="trow p-mid">
+              <span class="t1"><b>T-1045</b><span>40 phút trước</span></span>
+              <span class="t2">Máy tính bảng quầy số 3 không bắt Wi-Fi</span>
+              <span class="t3"><span class="pill mid">Trung bình</span><span class="pill prog">Đang xử lý</span><span class="pill low">Con của T-1046</span></span>
+            </label>
+            <label for="tk-1044" class="trow p-high">
+              <span class="t1"><b>T-1044</b><span>1 giờ trước</span></span>
+              <span class="t2">Không mở được ảnh X-quang trên PACS</span>
+              <span class="t3"><span class="pill high">Cao</span><span class="pill prog">Đang xử lý</span><span>Chẩn đoán hình ảnh</span></span>
+            </label>
+            <label for="tk-1043" class="trow p-low">
+              <span class="t1"><b>T-1043</b><span>2 giờ trước</span></span>
+              <span class="t2">Máy in PR-02 kẹt giấy và báo đèn đỏ</span>
+              <span class="t3"><span class="pill low">Thấp</span><span class="pill wait">Chờ linh kiện</span><span>Hành chính</span></span>
+            </label>
+          </section>
+
+          <section class="tk-detail">
+            <!-- Detail T-1046 -->
+            <div id="det-1046" class="card det tk-detail-card">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted" style="font-weight:700">T-1046</span><span class="pill high">Cao</span><span class="pill prog">Đang xử lý</span><span class="pill ok">Còn 3 giờ 5 phút</span></div>
+                <h2 style="margin-top:6px">Wi-Fi khu tiếp nhận mất tín hiệu toàn bộ</h2>
+              </div>
+              <div class="meta">
+                <div><span>Người báo</span><b>Thu Hà</b></div><div><span>Khoa / phòng</span><b>Khu tiếp nhận · Quầy A1</b></div>
+                <div><span>Thiết bị</span><b><span class="pill low">AP-07</span></b></div><div><span>Hạn SLA</span><b>11:00 18/12/2026</b></div>
+              </div>
+              <div class="ai"><div style="display:flex;align-items:center;gap:8px"><span class="tag">Gợi ý quy tắc</span><b>Phân loại: Mạng · Đề xuất Cao</b></div><ol><li><i>1</i><span>Kiểm tra đèn trạng thái và cổng nguồn PoE trên switch.</span></li><li><i>2</i><span>Xem log Controller Wi-Fi, khởi động lại AP nếu mất kết nối.</span></li></ol></div>
+              <div class="msg-box">
+                <div class="cm"><div class="ch"><b>Thu Hà</b><span>06:58</span></div>Nhiều máy tính bảng và laptop quầy tiếp nhận không vào được Wi-Fi nội bộ.</div>
+                <div class="cm int"><div class="ch"><b>🔒 Quốc Bảo (Nội bộ IT)</b><span>07:08</span></div>Đèn AP-07 nhấp nháy cam, nghi mất kết nối Controller.</div>
+              </div>
+            </div>
+
+            <!-- Detail T-1045 -->
+            <div id="det-1045" class="card det tk-detail-card">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted" style="font-weight:700">T-1045</span><span class="pill mid">Trung bình</span><span class="pill prog">Đang xử lý</span><span class="pill low">Con của T-1046</span></div>
+                <h2 style="margin-top:6px">Máy tính bảng quầy số 3 không bắt Wi-Fi</h2>
+              </div>
+              <div class="meta">
+                <div><span>Người báo</span><b>Lan Anh</b></div><div><span>Khoa / phòng</span><b>Khu tiếp nhận · Quầy A3</b></div>
+                <div><span>Thiết bị</span><b><span class="pill low">AP-07</span></b></div><div><span>Hạn SLA</span><b>15:00 18/12/2026</b></div>
+              </div>
+              <div class="hint">Đã gộp theo sự cố diện rộng <b>T-1046</b>.</div>
+              <div class="msg-box"><div class="cm"><div class="ch"><b>Lan Anh</b><span>07:15</span></div>Máy báo không thấy mạng Wi-Fi BV-NOIBO.</div></div>
+            </div>
+
+            <!-- Detail T-1044 -->
+            <div id="det-1044" class="card det tk-detail-card">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted" style="font-weight:700">T-1044</span><span class="pill high">Cao</span><span class="pill prog">Đang xử lý</span><span class="pill ok">Còn 2 giờ 50 phút</span></div>
+                <h2 style="margin-top:6px">Không mở được ảnh X-quang trên PACS</h2>
+              </div>
+              <div class="meta">
+                <div><span>Người báo</span><b>KTV CĐHA</b></div><div><span>Khoa / phòng</span><b>Chẩn đoán hình ảnh</b></div>
+                <div><span>Thiết bị</span><b><span class="pill low">SRV-PACS-01</span></b></div><div><span>UltraViewer</span><b class="mono">412 889 120</b></div>
+              </div>
+              <div class="msg-box"><div class="cm int"><div class="ch"><b>🔒 Quốc Bảo (Nội bộ IT)</b><span>07:05</span></div>Dịch vụ DICOM đang chạy, đang kiểm tra dung lượng cache máy trạm.</div></div>
+            </div>
+
+            <!-- Detail T-1043 -->
+            <div id="det-1043" class="card det tk-detail-card">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted" style="font-weight:700">T-1043</span><span class="pill low">Thấp</span><span class="pill wait">Chờ linh kiện</span></div>
+                <h2 style="margin-top:6px">Máy in PR-02 kẹt giấy và báo đèn đỏ</h2>
+              </div>
+              <div class="meta">
+                <div><span>Người báo</span><b>Minh Châu</b></div><div><span>Khoa / phòng</span><b>Phòng Hành chính</b></div>
+                <div><span>Thiết bị</span><b><span class="pill low">PR-02</span></b></div><div><span>Model</span><b>Canon LBP 2900</b></div>
+              </div>
+              <div class="msg-box"><div class="cm int"><div class="ch"><b>🔒 Minh Khoa (Nội bộ IT)</b><span>06:40</span></div>Rulo kéo giấy bị mòn, đã tạm dừng SLA để chờ thay thế từ kho vật tư.</div></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 3. TÀI SẢN & KHO -->
+      <section id="panel-assets" class="page-panel">
+        <input type="radio" name="as-tab" id="as-dev" class="sr-state" checked>
+        <input type="radio" name="as-tab" id="as-sup" class="sr-state">
+        <input type="radio" name="as-tab" id="as-lic" class="sr-state">
+
+        <div class="as-wrap" style="display:flex;flex-direction:column;gap:16px">
+          <div class="ph">
+            <div><h1>Tài sản IT & Kho vật tư</h1><p>Quản lý thiết bị, vật tư tiêu hao và bản quyền phần mềm.</p></div>
+            <button type="button" class="btn pri">+ Thêm thiết bị</button>
+          </div>
+
+          <div class="tabs">
+            <label for="as-dev" class="tab-btn">Thiết bị (5)</label>
+            <label for="as-sup" class="tab-btn">Kho vật tư (4)</label>
+            <label for="as-lic" class="tab-btn">Bản quyền & NCC</label>
+          </div>
+
+          <div id="as-panel-dev" class="sub-panel">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Mã</th><th>Loại / Model</th><th>Vị trí / Người giữ</th><th>IP / VLAN</th><th>Tình trạng</th><th>Bảo hành</th></tr></thead>
+                <tbody>
+                  <tr><td><b>PR-02</b></td><td>Máy in<div class="small muted">Canon LBP 2900</div></td><td>Tầng 2, Hành chính</td><td class="mono">10.10.2.52<div class="small muted">VLAN 10</div></td><td><span class="pill bad">Lỗi</span></td><td>10/08/2026</td></tr>
+                  <tr><td><b>AP-07</b></td><td>Access point<div class="small muted">Aruba IAP-305</div></td><td>Khu tiếp nhận</td><td class="mono">10.10.9.17<div class="small muted">VLAN 30</div></td><td><span class="pill mid">Cảnh báo</span></td><td>30/06/2027</td></tr>
+                  <tr><td><b>SRV-FILE-01</b></td><td>Máy chủ<div class="small muted">Dell PowerEdge R450</div></td><td>Phòng máy chủ</td><td class="mono">10.10.1.20<div class="small muted">VLAN 20</div></td><td><span class="pill mid">Cảnh báo</span></td><td>01/02/2028</td></tr>
+                  <tr><td><b>SRV-HIS-01</b></td><td>Máy chủ<div class="small muted">Dell PowerEdge R750</div></td><td>Phòng máy chủ</td><td class="mono">10.10.1.10<div class="small muted">VLAN 20</div></td><td><span class="pill ok">Hoạt động</span></td><td>15/01/2029</td></tr>
+                  <tr><td><b>PC-118</b></td><td>Máy tính<div class="small muted">HP ProDesk 400 G7</div></td><td>Phòng Kế toán</td><td class="mono">10.10.4.118<div class="small muted">VLAN 10</div></td><td><span class="pill ok">Hoạt động</span></td><td>30/12/2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="as-panel-sup" class="sub-panel">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Mã</th><th>Tên vật tư</th><th>ĐVT</th><th style="text-align:right">Tồn kho</th><th style="text-align:right">Ngưỡng cảnh báo</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">VT-01</td><td><b>Hộp mực HP 05A / Canon 303</b></td><td>Hộp</td><td style="text-align:right"><b>4</b></td><td style="text-align:right">3</td><td><span class="pill ok">Đủ dùng</span></td></tr>
+                  <tr><td class="mono">VT-03</td><td><b>Ribbon in mã vạch 110x300m</b></td><td>Cuộn</td><td style="text-align:right"><b>2</b></td><td style="text-align:right">3</td><td><span class="pill bad">Sắp hết</span></td></tr>
+                  <tr><td class="mono">VT-04</td><td><b>Ổ cứng SSD 512GB SATA</b></td><td>Cái</td><td style="text-align:right"><b>3</b></td><td style="text-align:right">2</td><td><span class="pill ok">Đủ dùng</span></td></tr>
+                  <tr><td class="mono">VT-07</td><td><b>Ắc quy UPS 12V-9Ah</b></td><td>Bình</td><td style="text-align:right"><b>2</b></td><td style="text-align:right">4</td><td><span class="pill bad">Sắp hết</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="as-panel-lic" class="sub-panel">
+            <div class="two">
+              <section class="card">
+                <div class="card-h"><h2>Bản quyền phần mềm / CA</h2></div>
+                <div class="list">
+                  <div class="li"><div><b>Microsoft 365 / Office</b><div class="small muted">85 máy · Đại lý Phần mềm ABC</div></div><span class="pill ok">31/03/2027</span></div>
+                  <div class="li"><div><b>Phần mềm diệt virus Endpoint</b><div class="small muted">120 node · Công ty An ninh mạng Z</div></div><span class="pill mid">10/01/2027</span></div>
+                  <div class="li"><div><b>USB Token BHYT</b><div class="small muted">6 token · VNPT-CA</div></div><span class="pill bad">30/12/2026</span></div>
+                </div>
+              </section>
+              <section class="card">
+                <div class="card-h"><h2>Hotline đối tác / bảo hành</h2></div>
+                <div class="list">
+                  <div class="li"><div><b>Đối tác HIS / PACS</b><div class="small muted">Tổ kỹ thuật trực 24/7</div></div><b class="mono">1900 68xx</b></div>
+                  <div class="li"><div><b>Internet Cáp quang</b><div class="small muted">Đường truyền 300Mbps</div></div><b class="mono">1800 11xx</b></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MÁY CHỦ & MẠNG -->
+      <section id="panel-monitor" class="page-panel">
+        <input type="radio" name="mon-tab" id="mon-live" class="sr-state" checked>
+        <input type="radio" name="mon-tab" id="mon-shift" class="sr-state">
+        <input type="radio" name="mon-tab" id="mon-ipam" class="sr-state">
+
+        <div class="mon-wrap" style="display:flex;flex-direction:column;gap:16px">
+          <div class="ph"><div><h1>Máy chủ & Mạng</h1><p>Giám sát hạ tầng, lịch trực IT và bảng quy hoạch IPAM.</p></div></div>
+
+          <div class="tabs">
+            <label for="mon-live" class="tab-btn">Giám sát & Checklist</label>
+            <label for="mon-shift" class="tab-btn">Lịch trực & Sổ giao ca</label>
+            <label for="mon-ipam" class="tab-btn">IP / VLAN</label>
+          </div>
+
+          <div id="mon-panel-live" class="sub-panel">
+            <div class="srv-grid">
+              <article class="card srv ok">
+                <header><div><b>SRV-HIS-01</b><span class="small muted">CSDL & ứng dụng HIS</span></div><span class="pill ok">Ổn</span></header>
+                <div class="meter"><span>CPU</span><div class="track"><i class="ok" style="width:46%"></i></div><b>46%</b></div>
+                <div class="meter"><span>RAM</span><div class="track"><i class="ok" style="width:71%"></i></div><b>71%</b></div>
+                <div class="meter"><span>Ổ đĩa</span><div class="track"><i class="ok" style="width:62%"></i></div><b>62%</b></div>
+              </article>
+              <article class="card srv bad">
+                <header><div><b>SRV-FILE-01</b><span class="small muted">File chung</span></div><span class="pill bad">Nghiêm trọng</span></header>
+                <div class="meter"><span>CPU</span><div class="track"><i class="ok" style="width:12%"></i></div><b>12%</b></div>
+                <div class="meter"><span>RAM</span><div class="track"><i class="ok" style="width:40%"></i></div><b>40%</b></div>
+                <div class="meter"><span>Ổ đĩa</span><div class="track"><i class="bad" style="width:91%"></i></div><b>91%</b></div>
+              </article>
+              <article class="card srv warn">
+                <header><div><b>SRV-BACKUP-01</b><span class="small muted">Máy chủ sao lưu</span></div><span class="pill mid">Cảnh báo</span></header>
+                <div class="meter"><span>CPU</span><div class="track"><i class="ok" style="width:18%"></i></div><b>18%</b></div>
+                <div class="meter"><span>RAM</span><div class="track"><i class="ok" style="width:36%"></i></div><b>36%</b></div>
+                <div class="meter"><span>Ổ đĩa</span><div class="track"><i class="mid" style="width:83%"></i></div><b>83%</b></div>
+              </article>
+            </div>
+            <section class="card">
+              <div class="card-h"><h2>Checklist trực 18/12/2026</h2><span class="pill mid">2/5</span></div>
+              <div class="list">
+                <label class="chk"><input type="checkbox" checked><span>Sao lưu CSDL HIS đêm qua thành công</span></label>
+                <label class="chk"><input type="checkbox"><span>Dung lượng ổ đĩa các máy chủ dưới 85%</span></label>
+                <label class="chk"><input type="checkbox" checked><span>Kết nối cổng giám định BHYT hoạt động</span></label>
+                <label class="chk"><input type="checkbox"><span>Nhiệt độ & điều hòa phòng máy bình thường</span></label>
+                <label class="chk"><input type="checkbox"><span>UPS bình thường, pin không báo lỗi</span></label>
+              </div>
+            </section>
+          </div>
+
+          <div id="mon-panel-shift" class="sub-panel">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>Ngày</th><th>Ca sáng</th><th>Ca chiều</th><th>Ca đêm</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Thứ 2</b></td><td>Quốc Bảo</td><td>Minh Khoa</td><td>Thanh Tùng</td></tr>
+                  <tr><td><b>Thứ 3</b></td><td>Minh Khoa</td><td>Thanh Tùng</td><td>Quốc Bảo</td></tr>
+                  <tr><td><b>Thứ 4</b></td><td>Thanh Tùng</td><td>Quốc Bảo</td><td>Minh Khoa</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="mon-panel-ipam" class="sub-panel">
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>IP</th><th>VLAN</th><th>Thiết bị</th><th>MAC</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><b>10.10.1.10</b></td><td>VLAN 20</td><td>SRV-HIS-01 (Máy chủ)</td><td class="mono">14:02:EC:01:10</td></tr>
+                  <tr><td class="mono"><b>10.10.1.20</b></td><td>VLAN 20</td><td>SRV-FILE-01 (Máy chủ)</td><td class="mono">14:02:EC:01:20</td></tr>
+                  <tr><td class="mono"><b>10.10.2.52</b></td><td>VLAN 10</td><td>PR-02 (Máy in)</td><td class="mono">A4:1F:72:02:52</td></tr>
+                  <tr><td class="mono"><b>10.10.9.17</b></td><td>VLAN 30</td><td>AP-07 (Access point)</td><td class="mono">D8:C7:C8:09:17</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. HƯỚNG DẪN XỬ LÝ (KB) -->
+      <section id="panel-kb" class="page-panel">
+        <div class="ph"><div><h1>Hướng dẫn xử lý (KB)</h1><p>Dùng thẻ <code>&lt;details&gt;</code> thuần HTML để đóng/mở không cần JavaScript.</p></div></div>
+        <div class="kb">
+          <details open>
+            <summary><span><span class="mono muted">KB-012</span> &nbsp;Máy in không nhận lệnh in</span><span style="display:flex;gap:6px"><span class="pill ok">Công khai</span><span class="pill low">Máy in</span></span></summary>
+            <div class="body"><ol><li>Xóa hàng đợi in trên máy tính, thử in lại một trang thử.</li><li>Kiểm tra máy in có nhận đúng IP và ping được trong mạng nội bộ.</li><li>Khởi động lại dịch vụ Print Spooler nếu vẫn treo.</li></ol></div>
+          </details>
+          <details>
+            <summary><span><span class="mono muted">KB-021</span> &nbsp;Access point mất tín hiệu / đèn cam</span><span style="display:flex;gap:6px"><span class="pill pur">Nội bộ IT</span><span class="pill low">Mạng</span></span></summary>
+            <div class="body"><ol><li>Kiểm tra đèn trạng thái và cổng nguồn PoE trên switch.</li><li>Xem log Controller Wi-Fi, khởi động lại AP nếu mất kết nối.</li></ol></div>
+          </details>
+          <details>
+            <summary><span><span class="mono muted">KB-045</span> &nbsp;Ổ đĩa máy chủ sắp đầy (&gt;85%)</span><span style="display:flex;gap:6px"><span class="pill pur">Nội bộ IT</span><span class="pill low">Máy chủ</span></span></summary>
+            <div class="body"><ol><li>Phân tích thư mục tăng nhanh nhất và file log cũ.</li><li>Xác nhận với chủ dữ liệu trước khi lưu trữ/dọn dẹp.</li></ol></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 6. BÁO CÁO & TÀI LIỆU -->
+      <section id="panel-reports" class="page-panel">
+        <div class="ph"><div><h1>Báo cáo & Tài liệu</h1><p>Mẫu báo cáo công tác hỗ trợ CNTT.</p></div></div>
+        <section class="card">
+          <div class="grid2" style="margin-bottom:12px">
+            <label class="field"><span>Từ ngày</span><input class="inp" type="date" value="2026-12-11"></label>
+            <label class="field"><span>Đến ngày</span><input class="inp" type="date" value="2026-12-18"></label>
+          </div>
+          <textarea class="txt paper" readonly>BỆNH VIỆN ĐA KHOA MINH TÂM
+Tổ Công nghệ thông tin
+Số: 01/BC-CNTT
+
+BÁO CÁO CÔNG TÁC HỖ TRỢ CNTT
+Kỳ: 11/12/2026 – 18/12/2026
+
+I. KẾT QUẢ
+- Tiếp nhận: 11 ticket; hoàn thành: 8.
+- Đúng hạn SLA: 100%.
+
+II. ĐỀ XUẤT
+- Theo dõi dung lượng SRV-FILE-01 (>90%) và gia hạn USB Token BHYT.
+
+Người lập: Quốc Bảo</textarea>
+        </section>
+      </section>
+
+      <!-- 7. TRỢ LÝ HỎI ĐÁP -->
+      <section id="panel-assistant" class="page-panel">
+        <div class="ph"><div><h1>Trợ lý hỏi đáp</h1><p>Giao diện mẫu khung chat hỏi đáp nội bộ IT.</p></div></div>
+        <section class="chat">
+          <div class="msg u"><div class="bub">Tình trạng máy chủ hiện tại thế nào?</div></div>
+          <div class="msg"><span class="who">Vết gọi công cụ (mô phỏng)</span><div class="trace">server_status() → 5 máy chủ</div></div>
+          <div class="msg"><span class="who">Trợ lý</span><div class="bub">SRV-FILE-01 đang ở mức nghiêm trọng: ổ đĩa 91%. SRV-BACKUP-01 cảnh báo job sao lưu file chung bị lỗi.</div></div>
+        </section>
+        <div style="display:flex;gap:8px">
+          <input class="inp" placeholder="Nhập yêu cầu tiếng Việt...">
+          <button type="button" class="btn pri">Gửi</button>
+        </div>
+      </section>
+
+      <!-- 8. QUẢN TRỊ & VAI TRÒ -->
+      <section id="panel-admin" class="page-panel">
+        <div class="ph"><div><h1>Vai trò & Phân quyền</h1><p>Ma trận phân quyền cho hệ thống Helpdesk IT Bệnh viện.</p></div></div>
+        <div class="tbl-wrap perm">
+          <table>
+            <thead><tr><th>Chức năng</th><th class="c">Nhân viên khoa/phòng</th><th class="c">Kỹ thuật viên IT</th><th class="c">Trưởng bộ phận CNTT</th></tr></thead>
+            <tbody>
+              <tr><td>Tạo ticket báo sự cố / yêu cầu</td><td class="c"><span class="yes">Có</span></td><td class="c"><span class="yes">Có</span></td><td class="c"><span class="yes">Có</span></td></tr>
+              <tr><td>Cập nhật trạng thái, giao việc, ghi chú nội bộ</td><td class="c"><span class="no">Không</span></td><td class="c"><span class="yes">Có</span></td><td class="c"><span class="yes">Có</span></td></tr>
+              <tr><td>Phê duyệt / Từ chối yêu cầu dịch vụ</td><td class="c"><span class="no">Không</span></td><td class="c"><span class="no">Không</span></td><td class="c"><span class="yes">Có</span></td></tr>
+              <tr><td>Quản lý tài sản, bảo trì, kho vật tư</td><td class="c"><span class="no">Không</span></td><td class="c"><span class="yes">Có</span></td><td class="c"><span class="yes">Có</span></td></tr>
+              <tr><td>Xóa mềm & Khôi phục dữ liệu</td><td class="c"><span class="no">Không</span></td><td class="c"><span class="no">Không</span></td><td class="c"><span class="yes">Có</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL TẠO TICKET THUẦN CSS -->
+<div class="modal-backdrop">
+  <div class="modal">
+    <div class="card-h" style="margin-bottom:0">
+      <h2>Tạo ticket mới</h2>
+      <label for="modal-new-tk" class="btn sm">✕ Đóng</label>
+    </div>
+    <label class="field"><span>Tiêu đề sự cố</span><input class="inp" placeholder="VD: Máy tính quầy A2 không vào được HIS"></label>
+    <div class="grid2">
+      <label class="field"><span>Khoa / phòng</span><select class="sel"><option>Khu tiếp nhận</option><option>Phòng Hành chính</option><option>Phòng Kế toán</option><option>Khoa Xét nghiệm</option></select></label>
+      <label class="field"><span>Mức ưu tiên</span><select class="sel"><option>Thấp</option><option selected>Trung bình</option><option>Cao</option><option>Khẩn cấp</option></select></label>
+    </div>
+    <label class="field"><span>Mô tả chi tiết</span><textarea class="txt" placeholder="Ghi rõ thông báo lỗi hoặc mã thiết bị..."></textarea></label>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <label for="modal-new-tk" class="btn">Hủy</label>
+      <label for="modal-new-tk" class="btn pri">Gửi yêu cầu</label>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

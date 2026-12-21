@@ -1,0 +1,15 @@
+{
+  "name": "helpdesk-it",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @helpdesk/api dev",
+    "dev:web": "pnpm --filter @helpdesk/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  }
+}
