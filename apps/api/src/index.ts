@@ -21,5 +21,5 @@ app.get("/health", (_req, res) => {
 });
 
 app.listen(port, () => {
-  console.log(`[api] listening on http://localhost:${port}`);
-}); 
+  console.log(`[api] listening on http://localhost:${port}`)
+});
