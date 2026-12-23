@@ -11,5 +11,8 @@
     "dev:web": "pnpm --filter @helpdesk/web dev",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
   }
 }
